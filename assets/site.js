@@ -37,6 +37,23 @@
     }
   });
 
+  // long SEO texts: collapse with "read more" (content stays in the HTML)
+  d.querySelectorAll('.js-more').forEach(function (body) {
+    var btn = body.parentElement.querySelector('.seo__more');
+    if (!btn || body.scrollHeight < 860) return;
+    body.classList.add('is-collapsed'); btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var open = body.classList.toggle('is-collapsed') === false;
+      btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Згорнути' : 'Читати повністю';
+      if (!open) body.parentElement.parentElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    // TOC links open the text first
+    var sec = body.closest('.seo');
+    sec && sec.querySelectorAll('.seo__toc a').forEach(function (a) {
+      a.addEventListener('click', function () { if (body.classList.contains('is-collapsed')) btn.click(); });
+    });
+  });
+
   // analytics helper
   window.dataLayer = window.dataLayer || [];
   var track = function (ev, data) { var o = { event: ev }; for (var k in data) o[k] = data[k]; window.dataLayer.push(o); };
