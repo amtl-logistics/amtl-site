@@ -436,3 +436,32 @@ a.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color
   .seo__ask{display:none}
   .seo__body.is-collapsed{max-height:520px}
 }
+
+/* contact ways (phones + messengers) */
+.ways{margin-top:28px;display:grid;gap:12px}
+.ways__phones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wp{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px 60px 18px 20px;border-radius:16px;background:#fff;border:1.5px solid var(--line);color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.wp:hover{border-color:var(--orange);box-shadow:var(--shadow);transform:translateY(-1px);color:var(--ink)}
+.wp__label{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wp__num{font-size:clamp(19px,2vw,22px);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.wp__ico{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--orange-soft);color:var(--orange)}
+.wp__ico .ico{width:18px;height:18px}
+.wp--main{background:var(--ink);border-color:var(--ink);color:#fff}
+.wp--main:hover{color:#fff;border-color:var(--ink)}
+.wp--main .wp__label{color:#bdb6af}
+.wp--main .wp__ico{background:var(--orange);color:#fff}
+.ways__or{display:flex;align-items:center;gap:12px;margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.ways__or::before,.ways__or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ways__msg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wm{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px;border-radius:14px;color:#fff;font-weight:600;font-size:16px;transition:filter .15s,transform .15s}
+.wm:hover{color:#fff;filter:brightness(1.07);transform:translateY(-1px)}
+.wm .ico{width:24px;height:24px}
+.wm--v{background:#7360f2}.wm--t{background:#229ed9}.wm--w{background:#25d366}
+.ways__note{display:flex;align-items:center;gap:10px;margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.ways__note .ico{width:18px;height:18px;color:var(--orange)}
+.ways__note a{color:var(--ink);font-weight:500}
+.ways__note a:hover{color:var(--orange)}
+@media (max-width:520px){
+  .ways__phones{grid-template-columns:1fr}
+  .wm{flex-direction:column;gap:4px;min-height:64px;font-size:13.5px}
+}
