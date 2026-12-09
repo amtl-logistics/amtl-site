@@ -81,3 +81,64 @@
     });
   });
 })();
+
+/* cargo tracking: detect number type, validate check digits, hand off to a manager */
+(function () {
+  var f = document.querySelector('.trk__form'); if (!f) return;
+  var en = document.documentElement.lang === 'en';
+  var T = en ? {
+    cont: 'container', awb: 'air waybill', ref: 'order / CMR',
+    empty: 'Enter a container, air waybill, order or CMR number.',
+    badC: 'The container number looks wrong: the check digit does not match. Please check it against your documents — or send it to the manager as is.',
+    badA: 'The air waybill number looks wrong: the check digit does not match. Please check it against your documents — or send it to the manager as is.',
+    lead: 'Send the number to a manager in a convenient way — we will reply with the cargo status during business hours (Mon–Sat 9:00–18:00).',
+    msg: 'Hello! Please tell me the status of my cargo. Number: ',
+    copy: 'Copy', copied: 'Number copied — paste it into the chat.', call: 'Call'
+  } : {
+    cont: 'контейнер', awb: 'авіанакладна', ref: 'заявка / CMR',
+    empty: 'Введіть номер контейнера, авіанакладної, заявки або CMR.',
+    badC: 'Схоже, у номері контейнера помилка: не збігається контрольна цифра. Перевірте номер на документах — або надішліть менеджеру як є.',
+    badA: 'Схоже, у номері авіанакладної помилка: не збігається контрольна цифра. Перевірте номер на документах — або надішліть менеджеру як є.',
+    lead: 'Надішліть номер менеджеру зручним способом — відповімо статусом вантажу в робочий час (Пн–Сб 9:00–18:00).',
+    msg: 'Вітаю! Підкажіть, будь ласка, статус мого вантажу. Номер: ',
+    copy: 'Копіювати', copied: 'Номер скопійовано — вставте його в чат.', call: 'Подзвонити'
+  };
+  var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', V = {}, v = 10;
+  for (var i = 0; i < 26; i++) { if (v % 11 === 0) v++; V[L[i]] = v++; }
+  function isoOk(n) { var s = 0; for (var i = 0; i < 10; i++) s += (i < 4 ? V[n[i]] : +n[i]) * Math.pow(2, i); return (s % 11) % 10 === +n[10]; }
+  function awbOk(d) { var ser = d.slice(3); return (+ser.slice(0, 7)) % 7 === +ser[7]; }
+  function esc(x) { return x.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ico(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+  var out = f.querySelector('.trk__out'), inp = f.querySelector('input');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var raw = inp.value.trim().toUpperCase().replace(/\s+/g, ' '), c = raw.replace(/[\s\-.\/]/g, '');
+    out.hidden = false; out.classList.remove('is-warn');
+    if (c.length < 3) { out.classList.add('is-warn'); out.innerHTML = '<p>' + T.empty + '</p>'; inp.focus(); return; }
+    var type = 'ref', num = raw, warn = '';
+    if (/^[A-Z]{3}[UJZ]\d{7}$/.test(c)) { type = 'cont'; num = c; if (!isoOk(c)) warn = T.badC; }
+    else if (/^\d{11}$/.test(c)) { type = 'awb'; num = c.slice(0, 3) + '-' + c.slice(3); if (!awbOk(c)) warn = T.badA; }
+    var text = T.msg + num + ' (' + T[type] + ')';
+    var wa = f.dataset.wa + '?text=' + encodeURIComponent(text);
+    if (warn) out.classList.add('is-warn');
+    out.innerHTML = (warn ? '<p>' + warn + '</p>' : '') +
+      '<p><span class="trk__num">' + esc(num) + '</span><span class="trk__type">' + T[type] + '</span><br>' + T.lead + '</p>' +
+      '<div class="trk__acts">' +
+      '<a class="t-wa" href="' + wa + '" target="_blank" rel="noopener" data-ch="whatsapp">' + ico('whatsapp') + 'WhatsApp</a>' +
+      '<a class="t-vb" href="' + f.dataset.viber + '" data-ch="viber" data-copy>' + ico('viber') + 'Viber</a>' +
+      '<a class="t-tg" href="' + f.dataset.tg + '" target="_blank" rel="noopener" data-ch="telegram" data-copy>' + ico('telegram') + 'Telegram</a>' +
+      '<a class="t-ph" href="tel:' + f.dataset.tel + '" data-ch="phone">' + ico('phone') + T.call + '</a>' +
+      '<button class="t-cp" type="button" data-copy>' + ico('copy') + T.copy + '</button></div>';
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ event: 'tracking_submit', tracking_type: type, tracking_valid: !warn });
+    out.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(num).catch(function () {});
+        if (!out.querySelector('.trk__copied')) out.insertAdjacentHTML('beforeend', '<p class="trk__copied">' + T.copied + '</p>');
+      });
+    });
+    out.querySelectorAll('[data-ch]').forEach(function (b) {
+      b.addEventListener('click', function () { dataLayer.push({ event: 'tracking_contact', channel: b.dataset.ch, tracking_type: type }); });
+    });
+  });
+})();
