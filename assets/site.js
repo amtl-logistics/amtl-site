@@ -44,7 +44,7 @@
     body.classList.add('is-collapsed'); btn.hidden = false;
     btn.addEventListener('click', function () {
       var open = body.classList.toggle('is-collapsed') === false;
-      btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Згорнути' : 'Читати повністю';
+      btn.setAttribute('aria-expanded', open); var en = document.documentElement.lang === 'en'; btn.textContent = open ? (en ? 'Show less' : 'Згорнути') : (en ? 'Read more' : 'Читати повністю');
       if (!open) body.parentElement.parentElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
     // TOC links open the text first
@@ -76,7 +76,7 @@
       if (!FORM_ENDPOINT) { notice.classList.add('is-shown'); notice.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
       var btn = f.querySelector('[type=submit]'); btn.disabled = true;
       fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw 0; f.innerHTML = '<h3>Дякуємо! Заявку отримано.</h3><p class="form__sub">Менеджер зв’яжеться з вами протягом робочого дня.</p>'; track('generate_lead', { form_id: f.id || 'lead' }); })
+        .then(function (r) { if (!r.ok) throw 0; f.innerHTML = document.documentElement.lang === 'en' ? '<h3>Thank you! Request received.</h3><p class="form__sub">A manager will contact you within one business day.</p>' : '<h3>Дякуємо! Заявку отримано.</h3><p class="form__sub">Менеджер зв’яжеться з вами протягом робочого дня.</p>'; track('generate_lead', { form_id: f.id || 'lead' }); })
         .catch(function () { btn.disabled = false; notice.classList.add('is-shown'); });
     });
   });
