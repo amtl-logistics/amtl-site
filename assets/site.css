@@ -543,3 +543,4 @@ a.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color
   .trk__row .btn{width:100%;justify-content:center}
   .trk__acts a,.trk__acts button{flex:1 1 calc(50% - 8px);justify-content:center}
 }
+.callout a[href^="tel:"]{white-space:nowrap}
