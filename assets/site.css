@@ -544,3 +544,16 @@ a.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color
   .trk__acts a,.trk__acts button{flex:1 1 calc(50% - 8px);justify-content:center}
 }
 .callout a[href^="tel:"]{white-space:nowrap}
+/* home: transport services photo cards */
+.svc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
+.svc{display:flex;flex-direction:column;gap:14px;padding:22px 20px 20px;border-radius:20px;background:#fff;border:1px solid #efe6df;color:var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.svc:hover,.svc:focus-visible{transform:translateY(-4px);box-shadow:0 16px 40px rgba(27,26,26,.12);border-color:#f3c9b3}
+.svc__icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--orange)}
+.svc__icon img{width:28px;height:28px;filter:brightness(0) invert(1)}
+.svc h3{margin:0;font-size:19px;line-height:1.25;min-height:2.5em}
+.svc__photo{display:block;border-radius:14px;overflow:hidden;aspect-ratio:600/760;background:#f3eee9}
+.svc__photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.svc:hover .svc__photo img{transform:scale(1.04)}
+.svc__more{color:var(--orange);font-weight:600;font-size:15px}
+@media(max-width:1000px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.svc{padding:14px 12px;gap:10px;border-radius:16px}.svc h3{font-size:15px}.svc__icon{width:40px;height:40px}.svc__icon img{width:22px;height:22px}.svc__more{font-size:13px}}
