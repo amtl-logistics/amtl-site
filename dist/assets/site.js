@@ -83,19 +83,43 @@
     f.addEventListener('focusin', function () { if (started) return; started = true; track('form_start', { form_id: f.id || 'lead' }); });
   });
 
-  // forms: destination not connected yet (FORM_ENDPOINT empty) -> show messenger alternatives
-  var FORM_ENDPOINT = '';
+  // traffic source of the session (utm / gclid / referrer) — stored once per session
+  var SRC = {};
+  try {
+    SRC = JSON.parse(sessionStorage.getItem('amtl_src') || 'null');
+    if (!SRC) {
+      var q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].map(function (k) { return q.get(k); }).filter(Boolean);
+      var ref = document.referrer && document.referrer.indexOf(location.host) === -1 ? new URL(document.referrer).hostname : '';
+      SRC = { src: utm.length ? utm.join(' / ') : (ref || 'direct'), gclid: q.get('gclid') || '' };
+      sessionStorage.setItem('amtl_src', JSON.stringify(SRC));
+    }
+  } catch (e) { SRC = SRC || {}; }
+
+  // lead forms -> /api/lead (Telegram + Google Sheet). Elsewhere (staging) show messenger alternatives
+  var FORM_ENDPOINT = /(^|\.)amtl\.com\.ua$/.test(location.hostname) ? '/api/lead' : '';
+  var T0 = Date.now();
   d.querySelectorAll('form.js-lead').forEach(function (f) {
+    var hp = d.createElement('input'); hp.type = 'text'; hp.name = 'company_site'; hp.tabIndex = -1; hp.autocomplete = 'off';
+    hp.setAttribute('aria-hidden', 'true'); hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    f.appendChild(hp);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!f.reportValidity()) return;
-      track('form_attempt', { form_id: f.id || 'lead' });
+      var fid = f.id || 'lead';
+      track('form_attempt', { form_id: fid });
       var notice = f.querySelector('.form__notice');
       if (!FORM_ENDPOINT) { notice.classList.add('is-shown'); notice.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-      var btn = f.querySelector('[type=submit]'); btn.disabled = true;
-      fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw 0; f.innerHTML = document.documentElement.lang === 'en' ? '<h3>Thank you! Request received.</h3><p class="form__sub">A manager will contact you within one business day.</p>' : '<h3>Дякуємо! Заявку отримано.</h3><p class="form__sub">Менеджер зв’яжеться з вами протягом робочого дня.</p>'; track('generate_lead', { form_id: f.id || 'lead' }); })
-        .catch(function () { btn.disabled = false; notice.classList.add('is-shown'); });
+      var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+      var fd = new FormData(f);
+      fd.append('_form', fid); fd.append('_page', location.pathname); fd.append('_lang', document.documentElement.lang || 'uk');
+      fd.append('_ts', String(T0)); fd.append('_src', SRC.src || ''); fd.append('_gclid', SRC.gclid || '');
+      fetch(FORM_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; return j; }); })
+        .then(function () {
+          f.innerHTML = document.documentElement.lang === 'en' ? '<h3>Thank you! Request received.</h3><p class="form__sub">A manager will contact you within one business day.</p>' : '<h3>Дякуємо! Заявку отримано.</h3><p class="form__sub">Менеджер зв’яжеться з вами протягом робочого дня.</p>';
+          track('generate_lead', { form_id: fid });
+        })
+        .catch(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); notice.classList.add('is-shown'); notice.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); track('form_error', { form_id: fid }); });
     });
   });
 })();
