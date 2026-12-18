@@ -57,12 +57,30 @@
   // analytics helper
   window.dataLayer = window.dataLayer || [];
   var track = function (ev, data) { var o = { event: ev }; for (var k in data) o[k] = data[k]; window.dataLayer.push(o); };
+  // where on the page the click happened
+  var zone = function (el) {
+    var map = [['.mbar', 'mobile_bar'], ['.topbar', 'topbar'], ['.header', 'header'], ['.hero', 'hero'], ['.trk', 'tracking'], ['.callout', 'callout'],
+      ['.ways', 'contact_block'], ['form', 'form'], ['.cta', 'cta_block'], ['.footer', 'footer'], ['.svc-grid', 'services'], ['.dirs', 'directions']];
+    for (var i = 0; i < map.length; i++) if (el.closest(map[i][0])) return map[i][1];
+    return 'content';
+  };
   d.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href]'); if (!a) return;
-    var h = a.getAttribute('href');
-    if (/^tel:/.test(h)) track('click_phone', { link_url: h });
-    else if (/^viber:|t\.me|whatsapp|wa\.me/.test(h)) track('click_messenger', { link_url: h });
-    else if (/^mailto:/.test(h)) track('click_email', { link_url: h });
+    var a = e.target.closest('a[href]'); if (!a || a.closest('.trk__acts')) return;
+    var h = a.getAttribute('href'), loc = zone(a);
+    if (/^tel:/.test(h)) track('click_phone', { link_url: h, phone_number: h.replace(/\D/g, ''), click_location: loc });
+    else if (/^viber:|t\.me|whatsapp|wa\.me/.test(h)) track('click_messenger', { messenger: /^viber:/.test(h) ? 'viber' : /t\.me/.test(h) ? 'telegram' : 'whatsapp', link_url: h, click_location: loc });
+    else if (/^mailto:/.test(h)) track('click_email', { link_url: h, email: h.replace(/^mailto:/, '').split('?')[0], click_location: loc });
+    else if (a.closest('.lang')) track('lang_switch', { language: (a.textContent || '').trim().toLowerCase(), click_location: loc });
+    else if (a.classList.contains('btn')) track('cta_click', { cta_text: (a.textContent || '').trim().slice(0, 60), link_url: a.href, click_location: loc });
+  });
+  // FAQ answers opened
+  d.querySelectorAll('details').forEach(function (x) {
+    x.addEventListener('toggle', function () { if (x.open) { var s = x.querySelector('summary'); track('faq_open', { faq_question: s ? s.textContent.trim().slice(0, 100) : '' }); } });
+  });
+  // first interaction with a lead form
+  d.querySelectorAll('form.js-lead').forEach(function (f) {
+    var started = false;
+    f.addEventListener('focusin', function () { if (started) return; started = true; track('form_start', { form_id: f.id || 'lead' }); });
   });
 
   // forms: destination not connected yet (FORM_ENDPOINT empty) -> show messenger alternatives
