@@ -5,7 +5,7 @@ const FORMS = {
   'pricing-form': 'Розрахунок вартості',
   'lead-contacts': 'Контакти',
 };
-const TYPES = { standard: 'Стандартна', urgent: 'Термінова' };
+const TYPES = { standard: 'Стандартна', urgent: 'Термінова', 'звичайний': 'Стандартна', 'терміновий': 'Термінова' };
 const clip = (v, n = 300) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
