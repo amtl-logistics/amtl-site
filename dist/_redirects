@@ -1,0 +1,10 @@
+# old amtl.com.ua URLs (see "Карта URL")
+/news /blog 301
+/en/news /en/blog 301
+/faq /customs 301
+/en/faq /en/customs 301
+/terms /tariff 301
+/en/terms /en/tariff 301
+/index.php / 301
+/uk / 301
+/services /#services 301

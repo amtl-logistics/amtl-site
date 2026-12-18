@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amtl.com.ua/sitemap.xml
